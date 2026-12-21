@@ -1,0 +1,47 @@
+name: kitchenmate
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kitchenmate
+      POSTGRES_USER: kitchenmate
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-kitchenmate}
+    volumes:
+      - kitchenmate-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kitchenmate -d kitchenmate"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/kitchenmate
+      DB_USER: kitchenmate
+      DB_PASSWORD: ${DB_PASSWORD:-kitchenmate}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_VISION_MODEL: ${LLM_VISION_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+    extra_hosts:
+      # lets the container reach an Ollama server running on the host (Linux)
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${KITCHENMATE_PORT:-3000}:80"
+
+volumes:
+  kitchenmate-data:
