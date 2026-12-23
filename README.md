@@ -1,9 +1,10 @@
 # 🍳 KitchenMate
 
+##Description 
 Snap a photo of your fridge or pantry (or type your ingredients) and KitchenMate suggests recipes you can cook right now.
 Open source, self-hosted, and your data stays on your machine.
 
-## UI  Screenshots
+##Screenshots
 ![img.png](img.png)
 ![img_1.png](img_1.png)
 ![img_2.png](img_2.png)
